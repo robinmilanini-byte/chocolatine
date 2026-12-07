@@ -3,14 +3,23 @@ name: Debug tilde alpine/git
 on: push
 
 jobs:
-  debug-container:
+  debug-entrypoint:
     runs-on: ubuntu-latest
     container:
-      image: alpine/git:latest
+      image: alpine/git@sha256:ec76d75a4b5367f16cf6dc859e23c06656761ad4dfcb1716c1800582ce05f5e8
     steps:
-      - name: Comportement du tilde dans alpine/git
+      - name: Reproduction de l'entrypoint dans le conteneur
+        env:
+          KEY: ${{ secrets.GIT_SSH_PRIVATE_KEY }}
+          KH: ${{ secrets.GIT_SSH_KNOWN_HOSTS }}
         run: |
-          echo "HOME=$HOME"
-          sh -c 'echo tilde developpe: ~/.ssh'
-          ssh -V
-          ls ~/.ssh 2>&1 || true
+          mkdir -p ~/.ssh
+          echo "$KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          echo "$KH" > ~/.ssh/known_hosts
+          wc -c ~/.ssh/id_rsa ~/.ssh/known_hosts
+          ssh-keygen -y -f ~/.ssh/id_rsa >/dev/null && echo "CLE LISIBLE" || echo "CLE ILLISIBLE"
+          ssh-keygen -F github.com -f ~/.ssh/known_hosts >/dev/null && echo "ENTREE OK" || echo "ENTREE ABSENTE"
+          git config --global core.sshCommand "ssh -i ~/.ssh/id_rsa -o IdentitiesOnly=yes -o UserKnownHostsFile=~/.ssh/known_hosts"
+          git ls-remote ssh://git@github.com/robinmilanini-byte/chocolatine-mirror.git \
+            && echo "LS-REMOTE OK" || echo "LS-REMOTE FAIL"
