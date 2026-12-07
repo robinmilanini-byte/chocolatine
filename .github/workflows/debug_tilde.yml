@@ -1,0 +1,16 @@
+name: Debug tilde alpine/git
+
+on: push
+
+jobs:
+  debug-container:
+    runs-on: ubuntu-latest
+    container:
+      image: alpine/git:latest
+    steps:
+      - name: Comportement du tilde dans alpine/git
+        run: |
+          echo "HOME=$HOME"
+          sh -c 'echo tilde developpe: ~/.ssh'
+          ssh -V
+          ls ~/.ssh 2>&1 || true
