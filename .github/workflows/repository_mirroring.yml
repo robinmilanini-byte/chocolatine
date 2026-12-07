@@ -10,6 +10,9 @@ jobs:
               uses: actions/checkout@v7
               with:
                 fetch-depth: 0
+            # Fork de yesolutions/mirror-action : correction des chemins ~/.ssh -> ${HOME}/.ssh
+            # (l'image Docker epinglee de 2022 resout ~ vers /root au lieu de /github/home,
+            #  ce qui casse la verification du host). Voir entrypoint.sh du fork.
             - name: Mirror to chocolatine-mirror
               uses: robinmilanini-byte/mirror-action@master
               with:
