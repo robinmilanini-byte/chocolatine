@@ -1,6 +1,6 @@
 name: What time is it?
 
-on:push
+on: push
 
 jobs:
     what_time_is_it:
