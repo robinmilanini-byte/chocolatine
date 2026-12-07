@@ -6,6 +6,8 @@ jobs:
     repository_mirroring:
         runs-on: ubuntu-latest
         steps:
+            - name: Check out the repository
+              uses: actions/checkout@v7
             - name: Mirror to chcocolatine-mirror
               uses: yesolutions/mirror-action@master
               with:
