@@ -8,6 +8,8 @@ jobs:
         steps:
             - name: Check out the repository
               uses: actions/checkout@v7
+              with:
+                fetch-depth: 0
             - name: Mirror to chocolatine-mirror
               uses: robinmilanini-byte/mirror-action@master
               with:
