@@ -1,0 +1,14 @@
+name: Repository Size
+
+on: push
+
+jobs:
+    repository_size:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Check out the repository
+              uses: actions/checkout@v4
+            - name: Display the branch name
+              run: echo "$GITHUB_REF_NAME"
+            - name: Get the size of the repository
+              run: du -skh --exclude=".git" .
