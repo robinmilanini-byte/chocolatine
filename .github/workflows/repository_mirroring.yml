@@ -8,14 +8,20 @@ jobs:
         steps:
             - name: Check out the repository
               uses: actions/checkout@v7
-            - name: Debug Host
+            - name: Debug SSH complet
               env:
                 KH: ${{ secrets.GIT_SSH_KNOWN_HOSTS }}
+                KEY: ${{ secrets.GIT_SSH_PRIVATE_KEY }}
               run: |
-                echo "taille du secret: ${#KH}"
-                printf '%s\n' "$KH" | ssh-keygen -F github.com -f - >/dev/null \
-                    && echo "entree github.com VALIDE" \
-                    || echo "entree github.com INVALIDE ou ABSENTE"
+                printf '%s\n' "$KH" > /tmp/kh_check
+                ssh-keygen -F github.com -f /tmp/kh_check \
+                  && echo "entree github.com VALIDE" \
+                  || echo "entree github.com INVALIDE"
+                printf '%s\n' "$KEY" > /tmp/id_check
+                chmod 600 /tmp/id_check
+                GIT_SSH_COMMAND="ssh -i /tmp/id_check -o IdentitiesOnly=yes -o UserKnownHostsFile=/tmp/kh_check" \
+                  git ls-remote ssh://git@github.com/robinmilanini-byte/chocolatine-mirror.git \
+                  && echo "CONNEXION COMPLETE OK"
             - name: Mirror to chcocolatine-mirror
               uses: yesolutions/mirror-action@master
               with:
