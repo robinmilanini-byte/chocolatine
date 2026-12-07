@@ -3,23 +3,25 @@ name: Debug tilde alpine/git
 on: push
 
 jobs:
-  debug-entrypoint:
+  debug-tilde-pinned:
     runs-on: ubuntu-latest
     container:
       image: alpine/git@sha256:ec76d75a4b5367f16cf6dc859e23c06656761ad4dfcb1716c1800582ce05f5e8
     steps:
-      - name: Reproduction de l'entrypoint dans le conteneur
+      - name: Test tilde image epinglee
         env:
           KEY: ${{ secrets.GIT_SSH_PRIVATE_KEY }}
           KH: ${{ secrets.GIT_SSH_KNOWN_HOSTS }}
         run: |
+          echo "HOME=$HOME"
+          sh -c 'echo ash developpe: ~/.ssh'
+          ssh -V
           mkdir -p ~/.ssh
-          echo "$KEY" > ~/.ssh/id_rsa
-          chmod 600 ~/.ssh/id_rsa
+          echo "$KEY" > ~/.ssh/id_rsa; chmod 600 ~/.ssh/id_rsa
           echo "$KH" > ~/.ssh/known_hosts
-          wc -c ~/.ssh/id_rsa ~/.ssh/known_hosts
-          ssh-keygen -y -f ~/.ssh/id_rsa >/dev/null && echo "CLE LISIBLE" || echo "CLE ILLISIBLE"
-          ssh-keygen -F github.com -f ~/.ssh/known_hosts >/dev/null && echo "ENTREE OK" || echo "ENTREE ABSENTE"
           git config --global core.sshCommand "ssh -i ~/.ssh/id_rsa -o IdentitiesOnly=yes -o UserKnownHostsFile=~/.ssh/known_hosts"
           git ls-remote ssh://git@github.com/robinmilanini-byte/chocolatine-mirror.git \
-            && echo "LS-REMOTE OK" || echo "LS-REMOTE FAIL"
+            && echo "A (~) OK" || echo "A (~) FAIL"
+          GIT_SSH_COMMAND="ssh -i $HOME/.ssh/id_rsa -o IdentitiesOnly=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
+            git ls-remote ssh://git@github.com/robinmilanini-byte/chocolatine-mirror.git \
+            && echo "B (absolu) OK" || echo "B (absolu) FAIL"
