@@ -1,0 +1,58 @@
+name: CI
+
+on: push
+
+jobs:
+    cli-checks:
+        runs-on: ubuntu-24.04
+        defaults:
+            run:
+                working-directory: cli
+        steps:
+            - name: Check out the repository
+              uses: actions/checkout@v7
+            - name: Install the CLI toolchain (apt)
+              run: sudo apt-get update && sudo apt-get install -y clang make libcriterion-dev gcovr clang-tidy llvm libclang-rt-dev
+            - name: Build the infinite calc executable
+              run: make
+            - name: Build and run the unit tests
+              run: make tests_run
+            - name: Check the code quality with clang-tidy
+              run: make lint
+
+    gui-checks:
+        runs-on: ubuntu-24.04
+        container:
+            image: node:24.22.3
+        defaults:
+            run:
+                working-directory: gui
+        steps:
+            - name: Check out the repository
+              uses: actions/checkout@v7
+            - name: Show the toolchain versions
+              run: node -v && npm -v
+            - name: Install the dependencies
+              run: npm ci
+            - name: Type-check and build the site
+              run: npm run build
+            - name: Run the unit tests
+              run: npm test
+            - name: Check the code quality with ESLint
+              run: npm run lint
+
+    mirror:
+        needs: [cli-checks, gui-checks]
+        if: github.repository == 'robinmilanini-byte/chocolatine-source'
+        runs-on: ubuntu-24.04
+        steps:
+            - name: Check out the repository
+              uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+            - name: Mirror to chocolatine-mirror
+              uses: robinmilanini-byte/mirror-action@master
+              with:
+                  REMOTE: 'ssh://git@github.com/robinmilanini-byte/chocolatine-mirror.git'
+                  GIT_SSH_PRIVATE_KEY: ${{ secrets.GIT_SSH_PRIVATE_KEY }}
+                  GIT_SSH_KNOWN_HOSTS: ${{ secrets.GIT_SSH_KNOWN_HOSTS }}
