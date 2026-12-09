@@ -23,7 +23,7 @@ export default function App() {
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    run(() => evalute(expression));
+    run(() => evaluate(expression));
   }
 
   return (
