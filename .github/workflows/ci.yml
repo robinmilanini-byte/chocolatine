@@ -2,6 +2,13 @@ name: CI
 
 on: push
 
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
 jobs:
     cli-checks:
         runs-on: ubuntu-24.04
@@ -11,7 +18,7 @@ jobs:
         timeout-minutes: 5
         steps:
             - name: Check out the repository
-              uses: actions/checkout@v7
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7
             - name: Install the CLI toolchain (apt)
               run: sudo apt-get update && sudo apt-get install -y clang make libcriterion-dev gcovr clang-tidy llvm libclang-rt-dev
             - name: Check the code quality with clang-tidy
@@ -31,7 +38,7 @@ jobs:
         timeout-minutes: 5
         steps:
             - name: Check out the repository
-              uses: actions/checkout@v7
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7
             - name: Install the dependencies
               run: npm ci
             - name: Check the code quality with ESLint
@@ -48,11 +55,11 @@ jobs:
         timeout-minutes: 10
         steps:
             - name: Check out the repository
-              uses: actions/checkout@v7
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7
               with:
                   fetch-depth: 0
             - name: Mirror to chocolatine-mirror
-              uses: yesolutions/mirror-action@v0.7.0
+              uses: yesolutions/mirror-action@1708f16cdb28634fd3ba10c5c79abc91f5578a14 # v0.7.0
               env:
                   GIT_SSH_COMMAND: 'ssh -i $HOME/.ssh/id_rsa -o IdentitiesOnly=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts'
               with:
