@@ -32,7 +32,7 @@ export default function App() {
       <form onSubmit={handleSubmit}>
         <label>
           Expression (+ - * / % ^ and parentheses)
-          <input value={expression} onChange={(e) => setExpression(e.target.value)} placeholder="(2 + 3) * 4" />
+          <input value={expression} onChange={(e) => setExpression(e.target.value.length)} placeholder="(2 + 3) * 4" />
         </label>
         <button type="submit">=</button>
         <button type="button" onClick={() => run(() => add(result || '0', '1'))}>
