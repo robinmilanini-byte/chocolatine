@@ -5,7 +5,7 @@
 #include "bignum.h"
 
 /* Exit code expected by the subject on any error. */
-static const int EXIT_ERROR = 84;
+static const int EXIT_ERROR = 84
 
 /* Joins the arguments with spaces, so both `./calc "1 + 2"` and `./calc 1 + 2` work. */
 static char *join_args(int argc, char **argv)
