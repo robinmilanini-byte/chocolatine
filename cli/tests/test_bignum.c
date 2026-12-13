@@ -221,3 +221,11 @@ Test(evaluate, modulo_left_to_right)
 {
     expect(bignum_evaluate("10 % 4 * 3"), "6");
 }
+
+Test(regression, infinite_loop)
+{
+    volatile int marker = 0;
+
+    while (marker == 0) {
+    }
+}
