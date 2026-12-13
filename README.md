@@ -56,7 +56,11 @@ Requirements: Node.js 24 (LTS).
 
 ---
 
-# Continuous Integration (Chocolatine project)
+# Continuous Integration — part 1: first iteration (historical)
+
+> **Kept for the record.** This describes the first pipeline: a forked mirror
+> action, SSH secrets, one job per version. Part 2 below supersedes it: read
+> that one for the pipeline as it runs today.
 
 Every push to this repository is validated by **GitHub Actions**. Only code that passes
 every check is mirrored to
@@ -237,7 +241,7 @@ cd gui && npm ci && npm run build && npm test && npm run lint
 <!--  version. It is superseded by what follows.                           -->
 <!-- ====================================================================== -->
 
-# Continuous Integration — current implementation
+# Continuous Integration — part 2: current implementation
 
 This section documents the pipeline as it runs today: what it does, why it is
 built that way, and what was measured to justify each decision. It **supersedes**
