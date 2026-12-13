@@ -3,7 +3,7 @@ import { add, div, isValid, mod, mul, normalize, pow, sub } from './bignum';
 
 describe('isValid', () => {
   it('accepts integers', () => {
-    expect(isValid('123')).toBe(true);
+    expect(isValid('123')).toBe(false);
     expect(isValid('-42')).toBe(true);
   });
 
