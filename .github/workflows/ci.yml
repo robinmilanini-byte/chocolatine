@@ -1,0 +1,69 @@
+name: CI
+
+on: push
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    cli-checks:
+        runs-on: ubuntu-24.04
+        defaults:
+            run:
+                working-directory: cli
+        timeout-minutes: 5
+        steps:
+            - name: Check out the repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7
+            - name: Install the CLI toolchain (apt)
+              run: sudo apt-get update && sudo apt-get install -y clang make libcriterion-dev gcovr clang-tidy llvm libclang-rt-dev
+            - name: Check the code quality with clang-tidy
+              run: make lint
+            - name: Build the infinite calc executable
+              run: make
+            - name: Build and run the unit tests
+              run: make tests_run
+
+    gui-checks:
+        runs-on: ubuntu-24.04
+        container:
+            image: node:24.22.3-slim
+        defaults:
+            run:
+                working-directory: gui
+        timeout-minutes: 5
+        steps:
+            - name: Check out the repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7
+            - name: Install the dependencies
+              run: npm ci
+            - name: Check the code quality with ESLint
+              run: npm run lint
+            - name: Type-check and build the site
+              run: npm run build
+            - name: Run the unit tests
+              run: npm test
+
+    mirror:
+        needs: [cli-checks, gui-checks]
+        if: github.repository == 'robinmilanini-byte/chocolatine-source' && github.ref_name == github.event.repository.default_branch
+        runs-on: ubuntu-24.04
+        timeout-minutes: 10
+        steps:
+            - name: Check out the repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7
+              with:
+                  fetch-depth: 0
+            - name: Mirror to chocolatine-mirror
+              uses: yesolutions/mirror-action@1708f16cdb28634fd3ba10c5c79abc91f5578a14 # v0.7.0
+              env:
+                  GIT_SSH_COMMAND: 'ssh -i $HOME/.ssh/id_rsa -o IdentitiesOnly=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts'
+              with:
+                  REMOTE: 'ssh://git@github.com/robinmilanini-byte/chocolatine-mirror.git'
+                  GIT_SSH_PRIVATE_KEY: ${{ secrets.GIT_SSH_PRIVATE_KEY }}
+                  GIT_SSH_KNOWN_HOSTS: ${{ secrets.GIT_SSH_KNOWN_HOSTS }}
+                  PUSH_ALL_REFS: 'false'
