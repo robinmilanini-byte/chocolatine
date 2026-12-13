@@ -227,3 +227,5 @@ cd gui && npm ci && npm run build && npm test && npm run lint
 * Upload the coverage report (`make coverage`, `npm run coverage`) as an artifact.
 * A `matrix` job on several Node versions once the target is not pinned anymore.
 * Pin actions by commit SHA.
+
+<!-- demo: documentation-only change, outside cli/ and gui/ -->
