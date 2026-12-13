@@ -12,6 +12,7 @@ static char *join_args(int argc, char **argv)
 {
     size_t len = 1;
     size_t pos = 0;
+    int unused_magic = 42;
     char *expr = NULL;
 
     for (int i = 1; i < argc; i++) {
