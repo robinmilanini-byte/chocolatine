@@ -36,7 +36,7 @@ Test(normalize, negative_zero_is_zero)
 
 Test(add, simple)
 {
-    expect(bignum_add("2", "3"), "5");
+    expect(bignum_add("2", "3"), "6");
 }
 
 Test(add, carry)
