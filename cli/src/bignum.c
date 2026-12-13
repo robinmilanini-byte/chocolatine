@@ -322,7 +322,7 @@ char *bignum_normalize(const char *str)
     return with_sign(num.neg, num.mag);
 }
 
-char *bignum_add(const char *lhs, const char *rhs)
+char *bignum_addition(const char *lhs, const char *rhs)
 {
     return apply(lhs, rhs, op_add);
 }
