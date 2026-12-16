@@ -50,7 +50,7 @@ jobs:
 
     mirror:
         needs: [cli-checks, gui-checks]
-        if: github.repository == 'robinmilanini-byte/chocolatine-source' && github.ref_name == github.event.repository.default_branch
+        if: github.repository == 'robinmilanini-byte/chocolatine' && github.ref_name == github.event.repository.default_branch
         runs-on: ubuntu-24.04
         timeout-minutes: 10
         steps:

@@ -120,17 +120,17 @@ pipeline reproducible.
 ### `mirror`
 
 * `needs: [cli-checks, gui-checks]` — mirrors only validated code.
-* `if: github.repository == 'robinmilanini-byte/chocolatine-source'` — the workflow file is
+* `if: github.repository == 'robinmilanini-byte/chocolatine'` — the workflow file is
   mirrored along with the code, so without this guard it would run again inside
   `chocolatine-mirror` and try to mirror without the SSH secret.
 * `fetch-depth: 0` on the checkout — a default checkout is shallow (one commit), and a
   shallow repository cannot be pushed with all its refs: the server rejects the push with
   `did not receive expected object`.
-* The action used is **`robinmilanini-byte/mirror-action`**, a fork of
-  `yesolutions/mirror-action` patched for one bug: its Docker image resolves `~/.ssh/...`
-  against `/root` instead of `$HOME` (`/github/home`) inside the container, so ssh read an
-  empty `known_hosts` and failed with `Host key verification failed`. The fork uses
-  `${HOME}/.ssh/...` and needs no other change.
+* The action used is **`yesolutions/mirror-action`**, pinned to `1708f16c` (v0.7.0). The
+  `GIT_SSH_COMMAND` env below works around a known bug: inside the container the home
+  directory used by ssh is not `$HOME` (`/github/home`), so ssh read an empty
+  `known_hosts` and failed with `Host key verification failed`. Pointing `-i` and
+  `UserKnownHostsFile` at `${HOME}/.ssh/...` explicitly needs no other change.
 
 ## Required secrets
 
@@ -145,11 +145,12 @@ sensitive value is stored in the repository.
 ```sh
 # one-time setup
 ssh-keygen -t ed25519 -f ~/.ssh/chocolatine_mirror -C "chocolatine mirror" -N ""
-gh ssh-key add ~/.ssh/chocolatine_mirror.pub --title "chocolatine mirror"
+gh repo deploy-key add ~/.ssh/chocolatine_mirror.pub --allow-write \
+  --title "chocolatine mirror (CI)" -R robinmilanini-byte/chocolatine-mirror
 gh secret set GIT_SSH_PRIVATE_KEY < ~/.ssh/chocolatine_mirror \
-  -R robinmilanini-byte/chocolatine-source
+  -R robinmilanini-byte/chocolatine
 ssh-keyscan -t ed25519 github.com 2>/dev/null \
-  | gh secret set GIT_SSH_KNOWN_HOSTS -R robinmilanini-byte/chocolatine-source
+  | gh secret set GIT_SSH_KNOWN_HOSTS -R robinmilanini-byte/chocolatine
 ```
 
 `GIT_SSH_KNOWN_HOSTS` is preferred over disabling host verification: the mirror keeps
