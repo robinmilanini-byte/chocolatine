@@ -68,6 +68,13 @@ every check is mirrored to
 production-ready copy. The pipeline lives in
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
+> [!NOTE]
+> `chocolatine-mirror` is **private, so the link above only resolves for its owner**:
+> the repository is not publicly available. It exists for a single reason: it receives
+> **only** the code that passed every check, so the copy it holds always builds and runs
+> without a single error. Guaranteeing that is exactly why this CI was created — nothing
+> reaches the mirror unless the whole pipeline is green.
+
 ## Pipeline at a glance
 
 ```
